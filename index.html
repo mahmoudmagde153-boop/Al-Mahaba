@@ -7,13 +7,14 @@
     <meta name="theme-color" content="#0f172a">
     <title>شركة المحبة لقطع الغيار | نظام الحضور والمرتبات</title>
 
-    <!-- Google Font: Cairo -->
+    <!-- Google Font: Cairo (Non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=2026071311">
+    <link rel="stylesheet" href="css/style.css?v=2026120701">
 </head>
 <body>
 
@@ -40,6 +41,7 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100">دخول</button>
             </form>
+            <div style="margin-top: 15px; padding: 12px; border-radius: 8px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); text-align: center; font-size: 0.85rem; color: var(--text-color);"><i class="fas fa-info-circle" style="color: var(--primary);"></i> حساب الدخول الافتراضي:<br>اسم المستخدم: <strong>admin</strong> | كلمة المرور: <strong>123</strong></div>
         </div>
     </div>
 
@@ -68,8 +70,16 @@
             </a>
             <a href="#suppliers" class="nav-item admin-only" data-page="suppliers">
                 <span class="nav-icon">🚚</span>
-                <span class="nav-text">الموردين</span>
+                <span class="nav-text">الموردين والعملاء</span>
             </a>
+                <a href="#inventory" class="nav-item admin-only" data-page="inventory">
+                    <span class="nav-icon">📦</span>
+                    <span>المخزن والاستثمار</span>
+                </a>
+                <a href="#partnership" class="nav-item admin-only" data-page="partnership">
+                    <span class="nav-icon">🤝</span>
+                    <span>شراكة بيت الشيري (50/50)</span>
+                </a>
             <a href="#attendance" class="nav-item" data-page="attendance">
                 <span class="nav-icon">📋</span>
                 <span class="nav-text">الحضور والغياب</span>
@@ -126,9 +136,18 @@
         <header class="top-header">
             <div class="header-info">
                 <h2 class="page-title" id="pageTitle">لوحة التحكم</h2>
-                <p class="page-subtitle">شركة المحبة لقطع الغيار — نظام إدارة الحضور والمرتبات</p>
+                <p class="page-subtitle" id="pageSubtitle">شركة المحبة لقطع الغيار & بيت الشيري</p>
             </div>
             <div class="header-actions">
+                <div class="store-switcher-wrapper" style="display: flex; align-items: center; gap: 8px; background: var(--bg-hover, #f1f5f9); padding: 5px 12px; border-radius: 10px; border: 1px solid var(--border-color, #cbd5e1);">
+                    <i class="fas fa-store-alt" style="color: #0d9488;"></i>
+                    <label for="globalStoreSelect" style="font-size: 0.85rem; font-weight: bold; margin: 0;">المحل النشط:</label>
+                    <select id="globalStoreSelect" class="input-field" style="padding: 4px 8px; font-weight: bold; border-radius: 6px; cursor: pointer; border: 1px solid #94a3b8; background: #fff; color: #0f172a;">
+                        <option value="all">🌐 عرض مجمع (المحبة + بيت الشيري)</option>
+                        <option value="almahaba">🏪 محل المحبة</option>
+                        <option value="cheri">🍒 محل بيت الشيري</option>
+                    </select>
+                </div>
                 <div class="current-date" id="currentDate"></div>
             </div>
         </header>
@@ -146,6 +165,14 @@
         <section class="page-section admin-only" id="page-suppliers">
             <!-- سيتم توليد المحتوى بواسطة suppliers.js -->
         </section>
+
+            <section class="page-section admin-only" id="page-inventory">
+                <!-- سيتم توليد المحتوى بواسطة inventory.js -->
+            </section>
+
+            <section class="page-section admin-only" id="page-partnership">
+                <!-- سيتم توليد المحتوى بواسطة partnership.js -->
+            </section>
 
         <!-- ═══════════════════════════════════════════════════════════
              صفحة لوحة التحكم - Dashboard
@@ -174,6 +201,18 @@
                     <div style="flex: 1; min-width: 200px; padding: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 10px;">
                         <p style="color: var(--text-muted); margin-bottom: 10px; font-weight: bold;"><i class="fas fa-balance-scale"></i> رأس المال الصافي</p>
                         <h2 id="global-net" style="color: var(--info); font-size: 2rem;">0 ج.م</h2>
+                    </div>
+                    <div style="flex: 1; min-width: 200px; padding: 15px; background: rgba(139, 92, 246, 0.1); border-radius: 10px;">
+                        <p style="color: var(--text-muted); margin-bottom: 10px; font-weight: bold;"><i class="fas fa-box-open"></i> إجمالي التكلفة اللي اتباعت</p>
+                        <h2 id="global-cogs" style="color: #8b5cf6; font-size: 1.8rem;">0 ج.م</h2>
+                    </div>
+                    <div style="flex: 1; min-width: 200px; padding: 15px; background: rgba(13, 148, 136, 0.1); border-radius: 10px;">
+                        <p style="color: var(--text-muted); margin-bottom: 10px; font-weight: bold;"><i class="fas fa-coins"></i> إجمالي ربح المبيعات (بعد الخصم)</p>
+                        <h2 id="global-gross-profit" style="color: #0d9488; font-size: 1.8rem;">0 ج.م</h2>
+                    </div>
+                    <div style="flex: 1; min-width: 200px; padding: 15px; background: rgba(20, 184, 166, 0.1); border-radius: 10px;">
+                        <p style="color: var(--text-muted); margin-bottom: 10px; font-weight: bold;"><i class="fas fa-tags"></i> خصم المشتريات المكتسب (+ للربح)</p>
+                        <h2 id="global-pur-discount" style="color: #14b8a6; font-size: 1.8rem;">0 ج.م</h2>
                     </div>
                 </div>
             </div>
@@ -216,13 +255,20 @@
                         <button class="btn btn-success" onclick="window.Attendance.showBonusModal()">
                             <i class="fas fa-gift"></i> صرف مكافأة فورية
                         </button>
+                        <button class="btn btn-info" onclick="if(window.Salary && window.Salary.openMidMonthBonusModal) window.Salary.openMidMonthBonusModal();" style="background: linear-gradient(135deg, #0d9488, #059669); color: #fff;">
+                            <i class="fas fa-chart-line"></i> 🎯 بونص منتصف الشهر (1-15)
+                        </button>
+                        <button class="btn btn-primary" onclick="window.Attendance.saveAttendanceChanges()">
+                            <i class="fas fa-save"></i> حفظ التعديلات
+                        </button>
                     </div>
                 </div>
                 <div class="card-body">
                     <!-- مفتاح الألوان -->
                     <div class="attendance-legend" id="attendanceLegend">
                         <span class="legend-item" data-type="present"><span class="legend-color present"></span>✅ حضور</span>
-                        <span class="legend-item" data-type="absent"><span class="legend-color absent"></span>❌ غياب</span>
+                        <span class="legend-item" data-type="absent"><span class="legend-color absent"></span>❌ غياب بدون إذن</span>
+                        <span class="legend-item" data-type="absent_excused"><span class="legend-color absent_excused"></span>📝 غياب بإذن</span>
                         <span class="legend-item" data-type="leave"><span class="legend-color leave"></span>🏖️ إجازة</span>
                         <span class="legend-item" data-type="official_holiday"><span class="legend-color official_holiday"></span>🎉 رسمية</span>
                         <span class="legend-item" data-type="errand"><span class="legend-color errand"></span>📋 مأمورية</span>
@@ -286,6 +332,12 @@
                     <div class="header-controls">
                         <select class="input-field input-sm" id="salaryMonthSelect"></select>
                         <button class="btn btn-primary" id="saveSalaryDetailsBtn">💾 حفظ التعديلات</button>
+                        <button class="btn btn-warning" id="paySalariesBtn" onclick="if(window.Salary && window.Salary.paySalaries) window.Salary.paySalaries();">
+                            <i class="fas fa-money-check-alt"></i> تم صرف رواتب الشهر
+                        </button>
+                        <button class="btn btn-info" onclick="if(window.Salary && window.Salary.openMidMonthBonusModal) window.Salary.openMidMonthBonusModal();" style="background: linear-gradient(135deg, #0d9488, #059669); color: #fff;">
+                            <i class="fas fa-chart-line"></i> 🎯 بونص منتصف الشهر (1-15)
+                        </button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -539,6 +591,14 @@
                 </div>
                 <div class="modal-body" id="reportModalBody">
                     <form id="treasuryReportForm">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="font-weight: bold; margin-bottom: 4px; display: block;">المحل / الفرع المطلوب بالتقرير</label>
+                            <select id="repBranch" class="input-field" style="width: 100%; padding: 6px;">
+                                <option value="all">🌐 عرض مجمع (المحبة + بيت الشيري)</option>
+                                <option value="almahaba">🏪 محل المحبة فقط</option>
+                                <option value="cheri">🍒 محل بيت الشيري فقط</option>
+                            </select>
+                        </div>
                         <div class="form-group">
                             <label>من تاريخ</label>
                             <input type="date" id="repFromDate" required value="">
@@ -547,7 +607,19 @@
                             <label>إلى تاريخ</label>
                             <input type="date" id="repToDate" required value="">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">عرض التقرير وطباعته</button>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin: 15px 0 10px 0; background: rgba(99,102,241,0.08); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(99,102,241,0.25);">
+                            <input type="checkbox" id="repIncludeSuppliersDebt" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary);">
+                            <label for="repIncludeSuppliersDebt" style="margin: 0; cursor: pointer; font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">
+                                إظهار إجمالي ديون ومستحقات الموردين في التقرير
+                            </label>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin: 0 0 10px 0; background: rgba(16,185,129,0.08); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.25);">
+                            <input type="checkbox" id="repIncludeSalaries" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: #10b981;">
+                            <label for="repIncludeSalaries" style="margin: 0; cursor: pointer; font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">
+                                خصم وإظهار صافي رواتب الموظفين (بعد السلف والخصومات وإضافة الأوفرتايم) من السيولة
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" style="margin-top: 10px;">عرض التقرير وطباعته</button>
                     </form>
                 </div>
             </div>
@@ -685,6 +757,21 @@
             </div>
         </div>
     </div>
+    <!-- نافذة كشف بونص منتصف الشهر (1-15) -->
+    <div class="modal-overlay" id="midMonthBonusModalOverlay">
+        <div class="modal" style="max-width: 950px; width: 95%; max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 12px; background: var(--bg-card, #fff); box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color, #e2e8f0); padding-bottom: 12px; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: #0d9488; font-size: 1.3rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-award"></i> <span>كشف بونص منتصف الشهر (تقييم أداء 1 - 15)</span>
+                </h3>
+                <button class="modal-close" onclick="window.Salary.closeMidMonthBonusModal()" style="font-size: 1.5rem; background: none; border: none; cursor: pointer; color: #888;">✕</button>
+            </div>
+            <div class="modal-body" id="midMonthBonusModalBody">
+                <!-- محتوى كشف البونص يتم بناؤه برمجياً -->
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="attendanceModalOverlay">
         <div class="modal attendance-modal" id="attendanceModal">
             <div class="modal-header">
@@ -694,7 +781,8 @@
             <div class="modal-body">
                 <div class="attendance-type-grid" id="attendanceTypeGrid">
                     <button class="att-type-btn present" data-type="present">✅ حضور</button>
-                    <button class="att-type-btn absent" data-type="absent">❌ غياب</button>
+                    <button class="att-type-btn absent" data-type="absent">❌ غياب بدون إذن</button>
+                    <button class="att-type-btn absent_excused" data-type="absent_excused">📝 غياب بإذن</button>
                     <button class="att-type-btn leave" data-type="leave">🏖️ إجازة</button>
                     <button class="att-type-btn official_holiday" data-type="official_holiday">🎉 إجازة رسمية</button>
                     <button class="att-type-btn errand" data-type="errand">📋 مأمورية</button>
@@ -711,24 +799,79 @@
     </div>
 
     <!-- ════════════════════════════════════════════════════════════════════
-         ملفات JavaScript
+         ملفات JavaScript (بدون تحميل المكتبات الضخمة وقت الفتح)
          ════════════════════════════════════════════════════════════════════ -->
-    <!-- Supabase SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        window.AlMahabaSeeds = {
+            version: '2026120701',
+            _loading: {},
+            _loadScript(src) {
+                if (this._loading[src]) return this._loading[src];
+                this._loading[src] = new Promise((resolve) => {
+                    const s = document.createElement('script');
+                    s.src = src + '?v=' + this.version;
+                    s.async = false;
+                    s.onload = () => resolve(true);
+                    s.onerror = () => resolve(false);
+                    document.body.appendChild(s);
+                });
+                return this._loading[src];
+            },
+            async ensureLoaded(opts) {
+                const afterSync = !!(opts && opts.afterSync);
+                const hasMahaba = localStorage.getItem('almahaba_mahaba_pdf_imported_v8') === '1'
+                    && !!localStorage.getItem('almahaba_mahaba_monthly_analytics');
+                const hasCheri = localStorage.getItem('almahaba_cheri_pdf_imported_v12') === '1'
+                    && !!localStorage.getItem('almahaba_cheri_monthly_analytics');
 
-    <script src="js/db.js?v=2026071401"></script>
-    <script src="js/app.js?v=2026071317"></script>
-    <script src="js/login.js?v=2026071311"></script>
-    <script src="js/users.js?v=2026071311"></script>
-    <script src="js/treasury.js?v=2026071312"></script>
-    <script src="js/suppliers.js?v=2026071312"></script>
-    <script src="js/dashboard.js?v=2026071313"></script>
-    <script src="js/attendance.js?v=2026071311"></script>
-    <script src="js/salary.js?v=2026071311"></script>
-    <script src="js/employees.js?v=2026071311"></script>
-    <script src="js/payslip.js?v=2026071311"></script>
-    <script src="js/archive.js?v=2026071311"></script>
-    <script src="js/settings.js?v=2026071311"></script>
+                let loadedAny = false;
+                if (afterSync || !hasMahaba) {
+                    if (!window.applyMahabaSeedV3) {
+                        await this._loadScript('js/mahaba_seed.js');
+                        loadedAny = true;
+                    }
+                    if (afterSync && window.applyMahabaSeedV3) {
+                        window.applyMahabaSeedV3({ afterSync: true });
+                    }
+                }
+                if (afterSync || !hasCheri) {
+                    if (!window.applyCheriSeedV6) {
+                        await this._loadScript('js/cheri_seed.js');
+                        loadedAny = true;
+                    }
+                    if (afterSync && window.applyCheriSeedV6) {
+                        window.applyCheriSeedV6({ afterSync: true });
+                    }
+                }
+                if (loadedAny && !afterSync && window.App && typeof window.App.renderCurrentPage === 'function') {
+                    window.App.renderCurrentPage();
+                }
+            }
+        };
+    </script>
+
+    <script src="js/db.js?v=2026120701"></script>
+    <script src="js/app.js?v=2026120701"></script>
+    <script src="js/login.js?v=2026120701"></script>
+    <script src="js/users.js?v=2026120701"></script>
+    <script src="js/treasury.js?v=2026120701"></script>
+    <script src="js/suppliers.js?v=2026120701"></script>
+    <script src="js/pdf_importer.js?v=2026120701"></script>
+    <script src="js/inventory.js?v=2026120701"></script>
+    <script src="js/partnership.js?v=2026120701"></script>
+    <script src="js/dashboard.js?v=2026120701"></script>
+    <script src="js/attendance.js?v=2026120701"></script>
+    <script src="js/salary.js?v=2026120701"></script>
+    <script src="js/employees.js?v=2026120701"></script>
+    <script src="js/payslip.js?v=2026120701"></script>
+    <script src="js/archive.js?v=2026120701"></script>
+    <script src="js/settings.js?v=2026120701"></script>
+    <script>
+        // تحميل بيانات التأسيس فقط عند أول زيارة أو فقدان البيانات المحلية
+        if (window.AlMahabaSeeds) {
+            window.AlMahabaSeeds.ensureLoaded({ afterSync: false });
+        }
+    </script>
     
 </body>
 </html>
