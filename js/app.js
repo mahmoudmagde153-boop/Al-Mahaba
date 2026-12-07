@@ -1357,8 +1357,12 @@ document.getElementById('importDataInput')?.addEventListener('change', (e) => {
                 () => {
                     const success = db.importData(data);
                     if (success) {
-                        showToast('تم استيراد البيانات بنجاح! جاري إعادة التحميل...', 'success');
-                        setTimeout(() => location.reload(), 1500);
+                        showToast('جاري حفظ ورفع البيانات للسحابة...', 'info');
+                        const syncP = db._lastImportSyncPromise || (db.syncAllLocalToCloud ? db.syncAllLocalToCloud() : Promise.resolve());
+                        Promise.race([syncP, new Promise(r => setTimeout(r, 8000))]).finally(() => {
+                            showToast('تم استيراد البيانات ورفعها بنجاح! جاري إعادة التحميل...', 'success');
+                            setTimeout(() => location.reload(), 600);
+                        });
                     } else {
                         showToast('فشل استيراد البيانات. تأكد من صحة الملف.', 'error');
                     }
@@ -1495,6 +1499,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 // تصدير الوظائف للوحدات الأخرى (لتجنب الأخطاء في login, treasury, suppliers)
 window.App = {
     renderCurrentPage: function() {
+        if (typeof currentPage === 'string' && PAGE_TITLES[currentPage]) {
+            navigateTo(currentPage);
+            return;
+        }
         const hash = window.location.hash.replace('#', '');
         if (hash && PAGE_TITLES[hash]) {
             navigateTo(hash);

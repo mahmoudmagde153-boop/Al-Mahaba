@@ -147,6 +147,11 @@ class DB {
     async _fetchFromSupabase() {
         if (!this.supabase) return false;
         try {
+            const skipUntil = parseInt(this.get('skip_cloud_fetch_until') || 0, 10);
+            if (skipUntil > Date.now()) {
+                console.log('⏭️ تم تخطي السحب السحابي مؤقتاً للحفاظ على البيانات المستوردة حديثاً');
+                return false;
+            }
             // فحص سريع قبل تحميل جميع الصفوف لتفادي البطء في الزيارات المتكررة
             const hasLocalInit = !!this.get('initialized');
             const hasLocalSeeds =
@@ -352,7 +357,7 @@ class DB {
         } catch(e) { console.error(`Failed to upsert ${table}_${id}`, e); }
     }
 
-    async _upsertRowsBatch(table, items, idFn = (x) => x.id) {
+    async _upsertRowsBatch(table, items, idFn = (x) => x.id, dataFn = null) {
         if (!items || items.length === 0) return;
         if (!this.supabase) await this.loadSupabaseSdkAsync();
         if (!this.supabase) return;
@@ -363,7 +368,8 @@ class DB {
                 if (!it) continue;
                 const rowId = idFn(it);
                 if (rowId === undefined || rowId === null || rowId === '') continue;
-                dedup.set(`${table}_${rowId}`, { month_key: `${table}_${rowId}`, data: it });
+                const payload = dataFn ? dataFn(it) : it;
+                dedup.set(`${table}_${rowId}`, { month_key: `${table}_${rowId}`, data: payload });
             }
             const rows = Array.from(dedup.values());
             const chunkSize = 150;
@@ -1760,12 +1766,86 @@ class DB {
                 window.reconcileCheriSuppliers();
             }
             this.consolidateNonCashToCash(false);
+            this._setLocal('skip_cloud_fetch_until', Date.now() + 30000);
+            this._lastImportSyncPromise = this.syncAllLocalToCloud();
             console.log('✅ تم استيراد جميع البيانات بنجاح من النسخة الاحتياطية');
             return true;
         } catch (e) {
             console.error('خطأ في استيراد البيانات:', e);
             return false;
         }
+    }
+
+    async syncAllLocalToCloud() {
+        if (this._activeFullCloudSync) return this._activeFullCloudSync;
+        this._activeFullCloudSync = (async () => {
+            try {
+                if (!this.supabase) await this.loadSupabaseSdkAsync();
+                if (!this.supabase) return false;
+
+                const arrayTables = [
+                    'users', 'employees', 'suppliers', 'supplier_txs',
+                    'treasury_txs', 'inventory', 'cash_closings', 'cheri_partner_txs'
+                ];
+                for (const tbl of arrayTables) {
+                    const list = this.get(tbl);
+                    if (Array.isArray(list) && list.length > 0) {
+                        await this._upsertRowsBatch(tbl, list);
+                    }
+                }
+
+                const archive = this.get('archive');
+                if (Array.isArray(archive) && archive.length > 0) {
+                    await this._upsertRowsBatch('archive', archive, (a) => a.month);
+                }
+
+                const settings = this.get('settings');
+                if (settings) {
+                    await this._upsertRow('settings', 'global', settings);
+                }
+
+                const attRows = [];
+                const salRows = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const fullKey = localStorage.key(i);
+                    if (!fullKey || !fullKey.startsWith(this.PREFIX)) continue;
+                    const cleanKey = fullKey.replace(this.PREFIX, '');
+                    if (cleanKey.startsWith('attendance_') && !cleanKey.startsWith('attendance_updated_')) {
+                        const m = cleanKey.replace('attendance_', '');
+                        const val = this.get(cleanKey);
+                        if (val && typeof val === 'object') {
+                            for (const empId in val) {
+                                attRows.push({ id: `${m}_${empId}`, data: val[empId] });
+                            }
+                        }
+                    } else if (cleanKey.startsWith('salary_details_')) {
+                        const m = cleanKey.replace('salary_details_', '');
+                        const val = this.get(cleanKey);
+                        if (val && typeof val === 'object') {
+                            for (const empId in val) {
+                                salRows.push({ id: `${m}_${empId}`, data: val[empId] });
+                            }
+                        }
+                    }
+                }
+
+                if (attRows.length > 0) {
+                    await this._upsertRowsBatch('attendance', attRows, (r) => r.id, (r) => r.data);
+                }
+                if (salRows.length > 0) {
+                    await this._upsertRowsBatch('salary_details', salRows, (r) => r.id, (r) => r.data);
+                }
+                this._setLocal('last_kv_sync', Date.now());
+                console.log('☁️ تم رفع النسخة الاحتياطية كاملة إلى السحابة بنجاح');
+                return true;
+            } catch (err) {
+                console.error('syncAllLocalToCloud error:', err);
+                return false;
+            } finally {
+                this._activeFullCloudSync = null;
+            }
+        })();
+        return this._activeFullCloudSync;
     }
 
     /**
